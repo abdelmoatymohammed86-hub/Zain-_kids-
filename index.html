@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d1433">
+<title>مصنع الفيديو</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1d1433;--card:#2a1f47;--ink:#f6f1ff;--mute:#b9addb;--gold:#ffb627;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Tajawal,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:520px;margin:auto;padding:16px}
+h1{margin:0 0 12px;font-weight:900;font-size:28px}
+h2{font-size:18px;margin:22px 0 4px;color:var(--gold)}
+label{display:block;margin-top:10px;color:var(--mute);font-size:14px}
+input,textarea,select,button{width:100%;font:inherit;border-radius:10px;padding:11px;border:1px solid #4b3b78;background:var(--card);color:var(--ink)}
+button{background:var(--gold);color:#241500;border:0;font-weight:700;margin-top:10px}
+button:disabled{opacity:.5}
+canvas,video.out{display:block;margin:12px auto;max-width:100%;max-height:60vh;border-radius:14px;background:#000}
+#msg{position:sticky;bottom:env(safe-area-inset-bottom);background:var(--card);padding:10px;border-radius:10px;margin-top:12px}
+details{background:var(--card);border-radius:10px;padding:10px}
+a{color:var(--gold)}
+</style>
+</head>
+<body>
+<main>
+<h1>🎬 مصنع الفيديو</h1>
+<details id="keys"><summary>مفاتيح التشغيل (مرة واحدة)</summary>
+<label>مفتاح Gemini للنص والصوت، من <a href="https://aistudio.google.com/apikey" target="_blank">هنا</a></label><input id="gk" type="password">
+<label>مفتاح Pexels للمقاطع، من <a href="https://www.pexels.com/api/" target="_blank">هنا</a></label><input id="pk" type="password">
+</details>
+
+<h2>الفكرة</h2>
+<input id="topic" placeholder="مثلاً: فوائد شرب الماء">
+<select id="len" aria-label="طول الفيديو"><option value="50">قصير (حوالي 20 ثانية)</option><option value="90" selected>متوسط (حوالي 40 ثانية)</option><option value="150">طويل (حوالي دقيقة)</option></select>
+<button id="gen">اكتب النص</button>
+<label>النص (تقدر تعدله أو تكتبه بنفسك)</label><textarea id="script" rows="6"></textarea>
+<label>كلمات البحث عن المقاطع (بالإنجليزي، بينها فاصلة)</label><input id="terms" dir="ltr" placeholder="water, drinking, nature">
+
+<h2>الشكل والصوت</h2>
+<select id="ratio" aria-label="المقاس"><option value="720x1280">طولي 9:16 (ريلز وتيك توك)</option><option value="1280x720">عرضي 16:9 (يوتيوب)</option><option value="720x720">مربع 1:1</option></select>
+<label>صوت المعلق</label><select id="voice"><option value="Charon">رجل هادي</option><option value="Puck">رجل حماسي</option><option value="Kore">ست واثقة</option><option value="Aoede">ست هادية</option></select>
+<label>أو ارفع تسجيل بصوتك</label><input id="myvoice" type="file" accept="audio/*">
+<label>صور أو فيديوهات من عندك (اختياري)</label><input id="files" type="file" accept="image/*,video/*" multiple>
+<label>موسيقى خلفية (اختياري)</label><input id="music" type="file" accept="audio/*">
+<button id="make">اعمل الفيديو</button>
+<canvas id="cv" width="720" height="1280"></canvas>
+<div id="out"></div>
+<div id="msg" role="status">اكتب فكرة وابدأ.</div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
