@@ -67,6 +67,7 @@ function media(blob){
 }
 async function clips(w,h){
   let list=[...$('files').files];
+  if(!list.length&&$('style').value)return aiImages(w,h);
   const key=$('pk').value.trim();
   if(!list.length&&key){
     const orient=w<h?'portrait':w>h?'landscape':'square';
@@ -83,12 +84,34 @@ async function clips(w,h){
   }
   return (await Promise.all(list.map(media))).filter(Boolean);
 }
-function draw(ctx,m,line,w,h){
+// صور مجانية من Pollinations حسب الستايل (من غير مفتاح، وبانتظار بين الصور)
+async function aiImages(w,h){
+  const q=$('terms').value.split(/[,،]/).map(s=>s.trim()).filter(Boolean).slice(0,6);
+  if(!q.length)throw Error('اكتب كلمات البحث بالإنجليزي الأول، عشان أرسم منها الصور.');
+  const out=[];
+  for(let i=0;i<q.length;i++){
+    for(let tries=0;tries<2;tries++){
+      say(`برسم الصورة ${i+1} من ${q.length}… ممكن تاخد شوية`);
+      if(i||tries)await new Promise(r=>setTimeout(r,16000));
+      try{
+        const r=await fetch(`https://image.pollinations.ai/prompt/${encodeURIComponent(q[i]+', '+$('style').value+', no text')}?width=${w}&height=${h}&nologo=true&seed=${Date.now()%100000+i}`,{signal:AbortSignal.timeout(90000)});
+        const b=await r.blob();
+        if(r.ok&&b.type.startsWith('image')){const m=await media(b);if(m){out.push(m);break}}
+      }catch(e){}
+    }
+  }
+  if(!out.length)throw Error('خدمة الصور المجانية مش بترد دلوقتي. جرب بعدين أو اختار «مقاطع حقيقية».');
+  return out;
+}
+function draw(ctx,m,line,w,h,p=0,i=0){
   const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#3a2470');g.addColorStop(1,'#0f0a1f');
   ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
   if(m){
     const mw=m.videoWidth||m.naturalWidth,mh=m.videoHeight||m.naturalHeight,s=Math.max(w/mw,h/mh);
-    ctx.drawImage(m,(w-mw*s)/2,(h-mh*s)/2,mw*s,mh*s);
+    // تحريك الصور فقط: تقريب أو تبعيد مع إزاحة خفيفة
+    const move=m.tagName==='IMG'&&$('motion').value;
+    const z=move?1.04+.14*(i%2?1-p:p):1,dw=mw*s*z,dh=mh*s*z,dx=move?(i%4<2?1:-1)*(p-.5)*w*.04:0;
+    ctx.drawImage(m,(w-dw)/2+dx,(h-dh)/2,dw,dh);
   }
   const size=Math.round(Math.min(w,h)/15);
   ctx.font=`900 ${size}px Tajawal,system-ui`;ctx.direction='rtl';ctx.textAlign='center';
@@ -141,7 +164,8 @@ $('make').onclick=()=>busy($('make'),async()=>{
       const n=scenes.length,m=scenes[Math.min(n-1,Math.floor(t/total*n))];
       if(m!==cur){cur?.pause?.();cur=m;m?.play?.().catch(()=>{})}
       let acc=0,line=lines.find(l=>(acc+=l.length)/chars*total>t)||lines.at(-1);
-      draw(ctx,m,line,w,h);
+      const pos=t/total*n;
+      draw(ctx,m,line,w,h,pos%1,Math.floor(pos));
       say(`بسجل الفيديو ${Math.round(t/total*100)}% — سيب الشاشة مفتوحة`);
       requestAnimationFrame(tick);
     };tick()});

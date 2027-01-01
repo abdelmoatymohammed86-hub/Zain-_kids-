@@ -8,6 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#1d1433;--card:#2a1f47;--ink:#f6f1ff;--mute:#b9addb;--gold:#ffb627;color-scheme:dark}
@@ -42,6 +43,8 @@ a{color:var(--gold)}
 <label>كلمات البحث عن المقاطع (بالإنجليزي، بينها فاصلة)</label><input id="terms" dir="ltr" placeholder="water, drinking, nature">
 
 <h2>الشكل والصوت</h2>
+<label>ستايل الفيديو</label><select id="style"><option value="">مقاطع حقيقية (Pexels أو ملفاتك)</option><option value="cinematic film still, dramatic lighting">سينمائي</option><option value="3D animated family movie, cute characters, soft light">كرتون 3D (زي أفلام العائلة)</option><option value="anime illustration, vivid colors">أنمي</option><option value="2D flat cartoon animation">أنيميشن 2D</option></select>
+<label>تحريك الصور</label><select id="motion"><option value="1">متحركة (تقريب وتحريك)</option><option value="">ثابتة</option></select>
 <select id="ratio" aria-label="المقاس"><option value="720x1280">طولي 9:16 (ريلز وتيك توك)</option><option value="1280x720">عرضي 16:9 (يوتيوب)</option><option value="720x720">مربع 1:1</option></select>
 <label>صوت المعلق</label><select id="voice"><option value="Charon">رجل هادي</option><option value="Puck">رجل حماسي</option><option value="Kore">ست واثقة</option><option value="Aoede">ست هادية</option></select>
 <label>أو ارفع تسجيل بصوتك</label><input id="myvoice" type="file" accept="audio/*">
