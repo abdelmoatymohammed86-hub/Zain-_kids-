@@ -29,7 +29,7 @@ async function busy(btn,fn){
   try{await fn()}catch(e){say('⚠️ '+e.message)}
   btn.disabled=false;
 }
-$('gen').onclick=()=>busy($('gen'),async()=>{
+async function writeScript(){
   const topic=$('topic').value.trim();
   if(!topic)throw Error('اكتب الفكرة الأول.');
   say('بكتب النص…');
@@ -38,7 +38,8 @@ $('gen').onclick=()=>busy($('gen'),async()=>{
   const o=JSON.parse(j.candidates[0].content.parts.map(p=>p.text||'').join(''));
   $('script').value=o.script;$('terms').value=o.terms.join(', ');
   say('النص جاهز. راجعه ودوس «اعمل الفيديو».');
-});
+}
+$('gen').onclick=()=>busy($('gen'),writeScript);
 
 async function voiceOver(ac,text){
   const own=$('myvoice').files[0];
@@ -134,7 +135,7 @@ $('make').onclick=()=>busy($('make'),async()=>{
   try{
     const [w,h]=$('ratio').value.split('x').map(Number),cv=$('cv');cv.width=w;cv.height=h;
     const ctx=cv.getContext('2d');
-    const voice=await voiceOver(ac,text);
+    const voice=await cachedVoice(ac,text);
     const scenes=await clips(w,h);
     await document.fonts.load('900 48px Tajawal','ابجد').catch(()=>{});
     const words=text.split(/\s+/),lines=[];
@@ -181,4 +182,40 @@ $('make').onclick=()=>busy($('make'),async()=>{
     say('✅ الفيديو جاهز.');
   }finally{lock?.release();ac.close()}
 });
+// الصوت يتولد مرة واحدة ويُستخدم في السماع والحفظ والفيديو
+let voiceCache={},audioUrl;
+async function cachedVoice(ac,text){
+  if($('myvoice').files[0])return voiceOver(ac,text);
+  const key=$('voice').value+'|'+text;
+  if(voiceCache.key===key)return voiceCache.buf;
+  const buf=await voiceOver(ac,text);
+  if(buf)voiceCache={key,buf};
+  return buf;
+}
+function wav(buf){
+  const d=buf.getChannelData(0),v=new DataView(new ArrayBuffer(44+d.length*2));
+  const str=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  str(0,'RIFF');v.setUint32(4,36+d.length*2,true);str(8,'WAVEfmt ');
+  v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,buf.sampleRate,true);v.setUint32(28,buf.sampleRate*2,true);
+  v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,d.length*2,true);
+  d.forEach((x,i)=>v.setInt16(44+i*2,Math.max(-1,Math.min(1,x))*32767,true));
+  return new Blob([v],{type:'audio/wav'});
+}
+async function makeAudio(){
+  const text=$('script').value.trim();
+  if(!text)throw Error('اكتب النص الأول.');
+  const ac=new (window.AudioContext||window.webkitAudioContext)();
+  try{
+    const buf=await cachedVoice(ac,text);
+    if(!buf)throw Error('حط مفتاح Gemini في «مفاتيح التشغيل».');
+    URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(wav(buf));
+    $('aud').innerHTML=`<audio controls src="${audioUrl}" style="width:100%;margin-top:10px"></audio><a download="voice.wav" href="${audioUrl}">تنزيل ملف الصوت</a>`;
+    say('✅ الصوت جاهز.');
+  }finally{ac.close()}
+}
+const play=()=>$('aud').querySelector('audio').play().catch(()=>say('الصوت جاهز، دوس تشغيل.'));
+$('listen').onclick=()=>busy($('listen'),async()=>{await makeAudio();await play()});
+$('save').onclick=()=>busy($('save'),async()=>{await makeAudio();$('aud').querySelector('a').click()});
+$('idea').onclick=()=>busy($('idea'),async()=>{await writeScript();await makeAudio();await play()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
